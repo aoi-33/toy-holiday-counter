@@ -4,26 +4,30 @@ import MonthCalendar from './components/MonthCalendar.jsx'
 import StatsTable from './components/StatsTable.jsx'
 import './App.css'
 
-function defaultDates() {
+function currentYM() {
   const now = new Date()
-  const y = now.getFullYear()
-  const m = now.getMonth()
-  const start = toDateStr(new Date(y, m, 1))
-  const end = toDateStr(new Date(y, m + 1, 0))
-  return { start, end }
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+}
+
+// "YYYY-MM" → その月の末日 "YYYY-MM-DD"
+function lastDayOfMonth(ym) {
+  const [y, m] = ym.split('-').map(Number)
+  return toDateStr(new Date(y, m, 0))
 }
 
 export default function App() {
-  const defaults = defaultDates()
-  const [startDate, setStartDate] = useState(defaults.start)
-  const [endDate, setEndDate] = useState(defaults.end)
+  const ym = currentYM()
+  const [startMonth, setStartMonth] = useState(ym)
+  const [endMonth, setEndMonth] = useState(ym)
 
-  const isValid = startDate && endDate && startDate <= endDate
+  const isValid = startMonth && endMonth && startMonth <= endMonth
 
   const result = useMemo(() => {
     if (!isValid) return null
-    return calcStats(startDate, endDate)
-  }, [startDate, endDate, isValid])
+    const startStr = `${startMonth}-01`
+    const endStr = lastDayOfMonth(endMonth)
+    return calcStats(startStr, endStr)
+  }, [startMonth, endMonth, isValid])
 
   const { summary } = result ?? {}
 
@@ -37,25 +41,25 @@ export default function App() {
       <section className="date-section">
         <div className="date-inputs">
           <label className="date-label">
-            <span>開始日</span>
+            <span>開始月</span>
             <input
-              type="date"
-              value={startDate}
-              onChange={e => setStartDate(e.target.value)}
+              type="month"
+              value={startMonth}
+              onChange={e => setStartMonth(e.target.value)}
             />
           </label>
           <span className="date-sep">〜</span>
           <label className="date-label">
-            <span>終了日</span>
+            <span>終了月</span>
             <input
-              type="date"
-              value={endDate}
-              onChange={e => setEndDate(e.target.value)}
+              type="month"
+              value={endMonth}
+              onChange={e => setEndMonth(e.target.value)}
             />
           </label>
         </div>
-        {!isValid && startDate && endDate && (
-          <p className="error-msg">開始日が終了日より後になっています</p>
+        {!isValid && startMonth && endMonth && (
+          <p className="error-msg">開始月が終了月より後になっています</p>
         )}
       </section>
 
